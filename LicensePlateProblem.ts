@@ -64,3 +64,52 @@
  *
  * The goal is to write the most efficient function that can return the nth element in this sequence. 
  * */
+
+function getNthLicensePlate(n:number) {
+    if (!Number.isInteger(n) || n < 0) {
+        return 'Error: Input must be a non-negative integer.';
+    }
+
+    const TOTAL_LENGTH = 6;
+    const DIGIT_BASE = 10;
+    const LETTER_BASE = 26;
+    const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    let cumulativeCount = 0;
+    let lettersCount = 0;
+    let offsetWithinBlock = 0;
+
+    for (lettersCount = 0; lettersCount <= TOTAL_LENGTH; lettersCount++) {
+        const digitsCount = TOTAL_LENGTH - lettersCount;
+        const blockSize = Math.pow(DIGIT_BASE, digitsCount) * Math.pow(LETTER_BASE, lettersCount);
+
+        if (n < cumulativeCount + blockSize) {
+            offsetWithinBlock = n - cumulativeCount;
+            break;
+        }
+
+        cumulativeCount += blockSize;
+    }
+
+    if (lettersCount > TOTAL_LENGTH) {
+        return 'Error: Index out of sequence bounds.';
+    }
+
+    const digitsCount = TOTAL_LENGTH - lettersCount;
+    const totalDigitCombinations = digitsCount > 0 ? Math.pow(DIGIT_BASE, digitsCount) : 1;
+
+    const digitIndex = digitsCount > 0 ? offsetWithinBlock % totalDigitCombinations : 0;
+    const letterIndex = Math.floor(offsetWithinBlock / totalDigitCombinations);
+
+    const digitPart = digitsCount > 0 ? digitIndex.toString().padStart(digitsCount, '0') : '';
+
+    let letterPart = '';
+    let temp = letterIndex;
+    for (let i = 0; i < lettersCount; i++) {
+        const remainder = temp % LETTER_BASE;
+        letterPart = LETTERS[remainder] + letterPart;
+        temp = Math.floor(temp / LETTER_BASE);
+    }
+
+    return digitPart + letterPart;
+}
